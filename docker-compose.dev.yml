@@ -1,0 +1,48 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: cs_mongo_dev
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: clothingstore_dev
+    volumes:
+      - mongo_dev_data:/data/db
+    networks:
+      - dev
+
+  redis:
+    image: redis:7-alpine
+    container_name: cs_redis_dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --save ""
+    networks:
+      - dev
+
+  mongo-express:
+    image: mongo-express
+    container_name: cs_mongo_express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    depends_on:
+      - mongo
+    networks:
+      - dev
+
+volumes:
+  mongo_dev_data:
+
+networks:
+  dev:
+    driver: bridge
